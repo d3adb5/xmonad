@@ -1,6 +1,7 @@
 import XMonad
 import XMonad.Actions.Hidden (unhideWindow)
-import XMonad.Hooks.EwmhDesktops (ewmh, ewmhFullscreen, setEwmhActivateHook)
+import XMonad.Hooks.EwmhDesktops (ewmh, setEwmhActivateHook)
+import XMonad.Hooks.Fullscreen (returningFullscreen)
 import XMonad.Hooks.ManageDocks (docks)
 import XMonad.Hooks.ManageHelpers (doFocus)
 import XMonad.Util.EZConfig
@@ -14,7 +15,7 @@ import qualified Config.ManageHook as MH
 import qualified Config.StartupHook as SH
 
 main :: IO ()
-main = xmonad . ewmhFullscreen . focusOnActivate . ewmh . docks $ def
+main = xmonad . returningFullscreen . focusOnActivate . ewmh . docks $ def
   { terminal           = "st -e tmux"
   , focusFollowsMouse  = True
   , focusedBorderColor = "#a54242"
