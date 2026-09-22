@@ -3,6 +3,7 @@ module Config.ManageHook (manageHook) where
 
 import XMonad hiding (manageHook, borderWidth)
 import XMonad.Hooks.EwmhDesktops (ewmhDesktopsManageHook)
+import XMonad.Hooks.Fullscreen (initialFullscreen)
 import XMonad.Hooks.InsertPosition
 import XMonad.Hooks.ManageHelpers
 import XMonad.Util.CenterRationalRect
@@ -19,7 +20,7 @@ import Config.Dimensions
 import Config.Scratchpads (scratchMHook)
 
 manageHook :: ManageHook
-manageHook = composeAll
+manageHook = initialFullscreen $ composeAll
   [ scratchMHook
   , ewmhDesktopsManageHook
   , classNameIn' chatClassNames --> moveToWorkspace "chat"

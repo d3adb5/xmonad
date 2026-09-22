@@ -16,28 +16,8 @@ handleEventHook
   <+> Hacks.fixSteamFlicker
   <+> cleanWindowTagsEventHook
   <+> refocusLastTileEventHook
-  <+> raiseFullscreenEventHook
   <+> ewmhWithdrawEventHook
   <+> defaultHEHook
-
--- | When a window requests _NET_WM_STATE_FULLSCREEN, raise it above all
--- siblings via XRaiseWindow. XMonad's restackWindows only orders managed
--- windows relative to each other, so unmanaged windows (e.g. stalonetray)
--- can still sit above the fullscreen window without this.
-raiseFullscreenEventHook :: Event -> X All
-raiseFullscreenEventHook ClientMessageEvent
-  { ev_window      = w
-  , ev_message_type = mt
-  , ev_data        = action : prop1 : _
-  } = do
-  netWmState <- getAtom "_NET_WM_STATE"
-  fullscreen  <- getAtom "_NET_WM_STATE_FULLSCREEN"
-  when (mt == netWmState
-     && fromIntegral prop1 == fullscreen
-     && action `elem` [1, 2]) $   -- 1 = add, 2 = toggle
-    withDisplay $ \dpy -> io $ raiseWindow dpy w
-  return (All True)
-raiseFullscreenEventHook _ = return (All True)
 
 -- | Strip _NET_WM_DESKTOP and _NET_WM_STATE from windows the client withdraws,
 -- as the EWMH asks and core does not: a window reused across hide and show
