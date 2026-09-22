@@ -3,6 +3,7 @@ module Config.Layouts (layoutHook) where
 
 import XMonad (Full(..), (|||))
 import XMonad.Layout.BoringWindows
+import XMonad.Layout.FocusTracking (focusTracking)
 import XMonad.Layout.Grid
 import XMonad.Layout.Hidden
 import XMonad.Layout.PerWorkspace
@@ -46,9 +47,12 @@ threeLayout' mr
   . normalBorders
   $ ThreeColMid 1 (2/100) mr
 
+-- Full shows the focus of the float-less stack core hands it; focusTracking
+-- keeps the last focused tile on screen while a float has the focus.
 fullLayout
   = voidBorders
   . spacingRaw False (borderAll 0) True windowBorder False
+  . focusTracking
   $ Full
 
 windowBorder :: Border

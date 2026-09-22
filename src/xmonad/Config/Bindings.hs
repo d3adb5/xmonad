@@ -4,11 +4,12 @@ import XMonad hiding (mouseResizeWindow, mouseBindings)
 import XMonad.Actions.CopyWindow (copy, kill1)
 import XMonad.Actions.CycleWS
 import XMonad.Actions.Fzfmenu
-import XMonad.Actions.DynamicWorkspaceOrder (withNthWorkspace')
+import XMonad.Actions.DynamicWorkspaceOrder (getSortByOrder)
 import XMonad.Actions.FlexibleResize (mouseResizeWindow)
 import XMonad.Actions.FloatKeys (keysMoveWindowTo)
 import XMonad.Actions.Hidden
 import XMonad.Actions.PhysicalScreens
+import XMonad.Hooks.LastTile (windowsRefocusing)
 import XMonad.Layout.BoringWindows (focusDown, focusUp)
 
 import qualified XMonad.StackSet as W
@@ -39,11 +40,11 @@ keyBindings =
   , ("M-<Backspace>", kill1)
   , ("M-S-y", withFocused $ moveToWorkspace)
   , ("M-M1-c", withFocused $ keysMoveWindowTo (681,392) (1/2,1/2))
-  ] ++ [ ("M-" ++ show n, withNthWorkspace' notNSP W.view (n - 1))
+  ] ++ [ ("M-" ++ show n, withNthWorkspace notNSP (windows . W.view) (n - 1))
          | n <- [1..9] ]
-    ++ [ ("M-C-" ++ show n, withNthWorkspace' notNSP copy (n - 1))
+    ++ [ ("M-C-" ++ show n, withNthWorkspace notNSP (windows . copy) (n - 1))
          | n <- [1..9] ]
-    ++ [ ("M-S-" ++ show n, withNthWorkspace' notNSP W.shift (n - 1))
+    ++ [ ("M-S-" ++ show n, withNthWorkspace notNSP (windowsRefocusing . W.shift) (n - 1))
          | n <- [1..9] ]
     ++ [ ("M-" ++ key, viewScreen def sc)
          | (key, sc) <- zip ["w", "e", "r"] [0..] ]
@@ -58,3 +59,10 @@ mouseBindings = [((mod4Mask, button3), \w -> focus w >> mouseResizeWindow w)]
 
 notNSP :: [WorkspaceId] -> [WorkspaceId]
 notNSP = filter (/= "NSP")
+
+-- | DynamicWorkspaceOrder's 'withNthWorkspace'' for jobs in 'X'.
+withNthWorkspace :: ([WorkspaceId] -> [WorkspaceId]) -> (WorkspaceId -> X ()) -> Int -> X ()
+withNthWorkspace tr job n = do
+  sort <- getSortByOrder
+  tags <- gets $ tr . map W.tag . sort . W.workspaces . windowset
+  mapM_ job . take 1 $ drop n tags

@@ -4,6 +4,7 @@ import XMonad hiding (logHook)
 import XMonad.Actions.Hidden (avoidHiddenFocus)
 import XMonad.Actions.UpdatePointer
 import XMonad.Hooks.DynamicLog
+import XMonad.Hooks.LastTile (lastTileLogHook)
 import XMonad.Util.Hidden (getHiddenHere)
 import XMonad.Util.SpawnNamedPipe
 
@@ -33,6 +34,7 @@ logHook :: X ()
 logHook = do
   xmobarHandleM <- getNamedPipe "xmopipe"
   avoidHiddenFocus
+  lastTileLogHook -- after avoidHiddenFocus, so never a hidden window
   updatePointer (0.5, 0.5) (0.5, 0.5)
   removeWhenEmpty ["gimp", "mpv", "osu"]
   avoidWorkspaces ["NSP"]
