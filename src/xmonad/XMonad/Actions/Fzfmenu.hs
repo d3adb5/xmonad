@@ -17,6 +17,7 @@ import XMonad.Util.MenuPrompts
 import XMonad.Actions.CopyWindow (copyWindow)
 import XMonad.Actions.Hidden (unhideWindow)
 import XMonad.Actions.DynamicWorkspaceOrder (updateName, removeName)
+import XMonad.Hooks.LastTile (windowsRefocusing)
 
 import qualified XMonad.Actions.DynamicWorkspaces as DW
 import qualified XMonad.Util.WindowTags as WT
@@ -37,9 +38,8 @@ goToWorkspace ws = do
 sendToWorkspace :: Window -> String -> X ()
 sendToWorkspace _ "" = return ()
 sendToWorkspace w ws = do
-  whenX (not . tagMember ws <$> gets windowset) $
-    DW.addWorkspace ws
-  windows $ greedyView ws . shiftWin ws w
+  DW.addHiddenWorkspace ws
+  windowsRefocusing $ greedyView ws . shiftWin ws w
 
 -- | Focus a user-selected window from all of those available. Unhides the
 -- window first if it is hidden, since focus may not rest on hidden windows.

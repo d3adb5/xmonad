@@ -3,8 +3,10 @@
 module Util.Scratch (Scratch(..), toggleScratch, scratchManageHook) where
 
 import XMonad
+import XMonad.Hooks.LastTile (windowsRefocusing)
 import XMonad.Util.CenterRationalRect
 
+import qualified XMonad.Actions.DynamicWorkspaces as DW
 import qualified XMonad.Util.NamedScratchpad as NS
 import qualified XMonad.StackSet as W
 
@@ -51,14 +53,21 @@ scratchManageHook = NS.namedScratchpadManageHook . fmap toNamedScratchpad
 
 -- | Toggle a `Scratch` from a `[Scratch]` on the current screen.
 toggleScratch :: [Scratch] -> String -> X ()
-toggleScratch ss tgt = whenJust (find ((== tgt) . name) ss) $ toggleScratch' nss
-  where nss = toNamedScratchpad <$> ss
+toggleScratch ss tgt = whenJust (find ((== tgt) . name) ss) toggleScratch'
 
-toggleScratch' :: [NS.NamedScratchpad] -> Scratch -> X ()
-toggleScratch' nss scratch = do
+-- | Summon a `Scratch`'s windows here, or banish them to the scratchpad
+-- workspace refocusing the last tile; `NS.namedScratchpadAction` refreshes on
+-- its own, hence the shift by hand.
+toggleScratch' :: Scratch -> X ()
+toggleScratch' scratch = do
   (rect, (onsc, offsc)) <- (,) <$> scratchRect scratch <*> screenMatches scratch
-  when (not $ null offsc) $ do
-    windows $ \wset -> foldr (flip W.float rect) wset offsc
-  NS.namedScratchpadAction nss (name scratch)
-  when (null offsc && ephemeral scratch) $ do
-    sequence_ $ map killWindow onsc
+  case (onsc, offsc) of
+    ([], []) -> spawn (command scratch)
+    ([], ws) -> windows $ \wset -> foldr (summon (W.currentTag wset) rect) wset ws
+    (ws, _)  -> do
+      DW.addHiddenWorkspace NS.scratchpadWorkspaceTag
+      windowsRefocusing $ \wset -> foldr banish wset ws
+      when (ephemeral scratch) $ mapM_ killWindow ws
+  where
+    summon t r w = W.float w r . W.shiftWin t w
+    banish = W.shiftWin NS.scratchpadWorkspaceTag

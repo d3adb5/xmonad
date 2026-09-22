@@ -50,6 +50,7 @@ executable xmonad
       XMonad.Actions.Fzfmenu
       XMonad.Actions.Hidden
       XMonad.Actions.Pip
+      XMonad.Hooks.LastTile
       XMonad.Layout.BoringFloats
       XMonad.Layout.Hidden
       XMonad.Layout.ScreenFloatBorders

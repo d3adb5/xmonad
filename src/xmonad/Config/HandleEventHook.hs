@@ -2,6 +2,7 @@ module Config.HandleEventHook (handleEventHook) where
 
 import XMonad hiding (handleEventHook)
 
+import XMonad.Hooks.LastTile (refocusLastTileEventHook)
 import XMonad.Util.WindowTags (cleanWindowTagsEventHook)
 import qualified XMonad.Util.Hacks as Hacks
 
@@ -13,6 +14,7 @@ handleEventHook
     = Hacks.windowedFullscreenFixEventHook
   <+> Hacks.fixSteamFlicker
   <+> cleanWindowTagsEventHook
+  <+> refocusLastTileEventHook
   <+> raiseFullscreenEventHook
   <+> defaultHEHook
 
