@@ -36,6 +36,7 @@ keyBindings =
   , ("M-[", toggleScratchpad "terminal")
   , ("M-]", toggleScratchpad "terminal")
   , ("M-<Page_Up>", toggleScratchpad "volume-mixer")
+  , ("M-<Page_Down>", toggleScratchpad "musicplayer")
   , ("M-C-y", withFocused copyToWorkspace)
   , ("M-<Backspace>", kill1)
   , ("M-S-y", withFocused $ moveToWorkspace)

@@ -24,6 +24,14 @@ scratchpads =
     , height    = 600
     , ephemeral = True
     }
+  , Scratch
+    { name      = "musicplayer"
+    , command   = "supersonic-desktop"
+    , query     = appName =? "Supersonic"
+    , width     = 1000
+    , height    = 600
+    , ephemeral = False
+    }
   ]
 
 scratchMHook :: ManageHook
