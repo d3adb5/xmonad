@@ -4,6 +4,7 @@ import XMonad.Hooks.EwmhDesktops (ewmh, setEwmhActivateHook)
 import XMonad.Hooks.Fullscreen (returningFullscreen)
 import XMonad.Hooks.ManageDocks (docks)
 import XMonad.Hooks.ManageHelpers (doFocus)
+import XMonad.Hooks.StatusBar (withSB)
 import XMonad.Util.EZConfig
 
 import qualified Config.Bindings as BD
@@ -15,7 +16,7 @@ import qualified Config.ManageHook as MH
 import qualified Config.StartupHook as SH
 
 main :: IO ()
-main = xmonad . returningFullscreen . focusOnActivate . ewmh . docks $ def
+main = xmonad . returningFullscreen . focusOnActivate . ewmh . docks . withSB LH.xmobarSB $ def
   { terminal           = "st -e tmux"
   , focusFollowsMouse  = True
   , focusedBorderColor = "#a54242"

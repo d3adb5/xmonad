@@ -1,20 +1,19 @@
-module Config.LogHook (logHook) where
+module Config.LogHook (logHook, xmobarSB) where
 
 import XMonad hiding (logHook)
 import XMonad.Actions.Hidden (avoidHiddenFocus)
 import XMonad.Actions.UpdatePointer
 import XMonad.Hooks.DynamicLog
 import XMonad.Hooks.LastTile (lastTileLogHook)
+import XMonad.Hooks.StatusBar (StatusBarConfig, statusBarGeneric)
 import XMonad.Util.Hidden (getHiddenHere)
-import XMonad.Util.SpawnNamedPipe
 
 import qualified XMonad.StackSet as W
 import qualified XMonad.Actions.DynamicWorkspaceOrder as DO
 import qualified XMonad.Actions.DynamicWorkspaces as DW
 
 import Control.Monad (when)
-import Data.Maybe (isNothing, isJust, fromJust)
-import System.IO (hPutStrLn)
+import Data.Maybe (isNothing)
 import Text.Printf
 
 barPP :: PP
@@ -30,19 +29,20 @@ barPP = def
     hiddenNum = catchZero . length <$> getHiddenHere
     catchZero l = if l == 0 then Nothing else Just $ replicate l '•'
 
+-- | xmobar, terminated on restart so it can hand its tray icons over.
+xmobarSB :: StatusBarConfig
+xmobarSB = statusBarGeneric "xmobar" $ xmonadPropLog . centerField . words =<< dynamicLogString barPP
+  where
+    centerField [] = error "centerField: empty list"
+    centerField (x:xs) = printf "%s %s %s" (concat xs) x (concat xs)
+
 logHook :: X ()
 logHook = do
-  xmobarHandleM <- getNamedPipe "xmopipe"
   avoidHiddenFocus
   lastTileLogHook -- after avoidHiddenFocus, so never a hidden window
   updatePointer (0.5, 0.5) (0.5, 0.5)
   removeWhenEmpty ["gimp", "mpv", "osu"]
   avoidWorkspaces ["NSP"]
-  when (isJust xmobarHandleM) . dynamicLogWithPP $ barPP
-    { ppOutput = hPutStrLn (fromJust xmobarHandleM) . centerField . words }
-  where
-    centerField [] = error "centerField: empty list"
-    centerField (x:xs) = printf "%s %s %s" (concat xs) x (concat xs)
 
 avoidWorkspaces :: [WorkspaceId] -> X ()
 avoidWorkspaces wss = withWorkspace $ \ws ->
