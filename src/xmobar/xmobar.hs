@@ -16,7 +16,7 @@ main = xmobar $ defaultConfig
 
   , commands =
       [ Run $ DateZone "%A, %m月 %d日 ~ %H:%M" "ja_JP.UTF-8" "" "date" 10
-      , Run UnsafeStdinReader
+      , Run UnsafeXMonadLog
       , Run $ Cpu ["-t", "<total>%", "-c", "0", "-w", "2", "-M", "3"] 10
       , Run $ Memory ["-t", "<usedratio>%", "-c", "0", "-w", "2", "-M", "3"] 10
       ]
@@ -27,7 +27,7 @@ main = xmobar $ defaultConfig
       \<icon=.local/share/icons/xpm/cpu.xpm/> %cpu% \
       \<icon=.local/share/icons/xpm/mem.xpm/> %memory% \
       \<icon=.local/share/icons/xpm/vbar.xpm/> \
-      \}%UnsafeStdinReader%{ \
+      \}%UnsafeXMonadLog%{ \
       \<icon=.local/share/icons/xpm/vbar.xpm/> \
       \<icon=.local/share/icons/xpm/date.xpm/> %date% \
       \<icon=.local/share/icons/xpm/vbar.xpm/> \

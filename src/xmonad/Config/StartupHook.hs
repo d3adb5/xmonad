@@ -1,7 +1,6 @@
 module Config.StartupHook (startupHook) where
 
 import XMonad hiding (startupHook)
-import XMonad.Util.SpawnNamedPipe (spawnNamedPipe)
 
 import Control.Monad (join)
 
@@ -10,7 +9,6 @@ import Control.Monad (join)
 startupHook :: X ()
 startupHook
     = setSupportedWithFullscreen
-   <> spawnNamedPipe "xmobar" "xmopipe"
    <> join (asks $ logHook . config)
 
 -- This is a way to make Firefox' fullscreen mode work again with XMonad.  Check
