@@ -6,6 +6,37 @@ script is xmonad's custom build hook: `xmonad --recompile` runs it to stack
 build the `:xmonad` executable and hard-link it over the binary xmonad execs
 on restart. Plain `stack build` is enough to type-check everything.
 
+## xmobar tray
+
+`Xmobar.Tray` (`src/xmobar/Xmobar/Tray*`) replaces stalonetray: an xmobar
+plugin hosting XEmbed icons and StatusNotifierItems (it is also the SNI
+watcher when none runs). `Run (Tray cfg)` works on its own; `withTray` only
+copies background/border from the `Config` and infers gravity from the
+template.
+
+- **Placement is read back from the bar.** xmobar's layout is private, so the
+  plugin outputs `<box type=Top mt=row color=bg^1><hspace=W/></box>` and, on
+  every DAMAGE event on the bar window, scans that padding row for the
+  one-shade-off run (`markerRun`). Hence `trayPadding >= 1`.
+- **Icons must be handed back before xmobar exits.** The tray is a child of
+  the bar, so the X server destroys embedded clients with it (GTK clients then
+  crash). On thread cancellation the tray reparents them to root, hidden.
+  That only happens on SIGTERM: xmonad starts xmobar through
+  `XMonad.Hooks.StatusBar` (`xmobarSB` in `Config/LogHook.hs`), which
+  SIGTERMs the old bar on restart, and xmobar reads `_XMONAD_LOG` instead of
+  stdin, whose EOF made it `exitImmediately`. Never go back to a pipe.
+- **SNI menus are native GTK menus** from `libdbusmenu-gtk3` (what
+  snixembed used), built per item ahead of time on an in-process GTK thread
+  (`Xmobar.Tray.Menu`, plain FFI, actions marshalled through `g_idle_add`).
+  `xSetErrorHandler` is reinstated after `gtk_init` so X errors stay
+  non-fatal, and SNI clicks act on button release so GTK can grab the
+  pointer. Not dmenu-style pickers: `fzfmenu`/`stmenu` are for scripting.
+- Embedded clients are forced to the slot size on dock and on every
+  ConfigureNotify (stalonetray's `force_icons_size`, needed by Steam).
+- Order lives in `$XDG_STATE_HOME/xmobar/tray`, one icon class per line;
+  `trayOrder` only seeds icons never seen before.
+- Test under Xvfb + `dbus-run-session`, never on the live session.
+
 ## Hidden window subsystem
 
 The main layout, `autohideThreeLayout` in `Config/Layouts.hs`, is `hideNAt 2 3`
