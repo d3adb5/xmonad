@@ -1,7 +1,10 @@
+import Data.Char (toLower)
+import Data.List (isPrefixOf)
 import Xmobar
+import Xmobar.Tray
 
 main :: IO ()
-main = xmobar $ defaultConfig
+main = xmobar . withTray tray $ defaultConfig
   { font = "xft:DejaVu Sans Mono:size=9.1,IPAGothic:size=9.1,Baekmuk Dotum:size=9.1,Unifont:size=9.1"
 
   , borderColor = "#656565"
@@ -27,10 +30,14 @@ main = xmobar $ defaultConfig
       \<icon=.local/share/icons/xpm/cpu.xpm/> %cpu% \
       \<icon=.local/share/icons/xpm/mem.xpm/> %memory% \
       \<icon=.local/share/icons/xpm/vbar.xpm/> \
-      \}%UnsafeXMonadLog%{ \
+      \}%UnsafeXMonadLog%{%tray% \
       \<icon=.local/share/icons/xpm/vbar.xpm/> \
       \<icon=.local/share/icons/xpm/date.xpm/> %date% \
       \<icon=.local/share/icons/xpm/vbar.xpm/> \
       \<action=`kill -s USR1 $(pidof deadd-notification-center)`>\
       \<icon=.local/share/icons/xpm/notification.xpm/> </action>"
   }
+  where tray = def
+          { traySlotGap = 4
+          , trayIgnore  = isPrefixOf "fcitx" . map toLower . iconClass
+          }
