@@ -26,6 +26,7 @@ executable xmobar
   other-modules:
       Xmobar.Tray
       Xmobar.Tray.Icon
+      Xmobar.Tray.Menu
       Xmobar.Tray.Order
       Xmobar.Tray.SNI
       Xmobar.Tray.Types
@@ -38,6 +39,9 @@ executable xmobar
   ghc-options: -Wall -Wcompat -Widentities -threaded -rtsopts -with-rtsopts=-N1 -O2 -j
   extra-libraries:
       Xdamage
+  pkgconfig-depends:
+      dbusmenu-gtk3-0.4
+    , gtk+-3.0
   build-depends:
       JuicyPixels ==3.*
     , X11 >=1.9 && <2
