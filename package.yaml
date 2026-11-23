@@ -48,6 +48,22 @@ executables:
     - -with-rtsopts=-N1
     - -O2
     - -j
+    extra-libraries:
+    - Xdamage
     dependencies:
     - base >= 4.7 && < 5
+    - bytestring == 0.12.*
+    - containers == 0.7.*
+    - data-default == 0.8.*
+    - dbus == 1.*
+    - directory == 1.*
+    - extra == 1.*
+    - filepath == 1.*
+    - JuicyPixels == 3.*
+    - mtl == 2.*
+    - process == 1.*
+    - safe == 0.3.*
+    - stm == 2.*
+    - unix == 2.*
     - xmobar
+    - X11 >= 1.9 && < 2

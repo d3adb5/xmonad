@@ -24,14 +24,36 @@ source-repository head
 executable xmobar
   main-is: xmobar.hs
   other-modules:
+      Xmobar.Tray
+      Xmobar.Tray.Icon
+      Xmobar.Tray.Order
+      Xmobar.Tray.SNI
+      Xmobar.Tray.Types
+      Xmobar.Tray.X11
       Paths_desktop_d3adb5
   autogen-modules:
       Paths_desktop_d3adb5
   hs-source-dirs:
       src/xmobar
   ghc-options: -Wall -Wcompat -Widentities -threaded -rtsopts -with-rtsopts=-N1 -O2 -j
+  extra-libraries:
+      Xdamage
   build-depends:
-      base >=4.7 && <5
+      JuicyPixels ==3.*
+    , X11 >=1.9 && <2
+    , base >=4.7 && <5
+    , bytestring ==0.12.*
+    , containers ==0.7.*
+    , data-default ==0.8.*
+    , dbus ==1.*
+    , directory ==1.*
+    , extra ==1.*
+    , filepath ==1.*
+    , mtl ==2.*
+    , process ==1.*
+    , safe ==0.3.*
+    , stm ==2.*
+    , unix ==2.*
     , xmobar
   default-language: Haskell2010
 
