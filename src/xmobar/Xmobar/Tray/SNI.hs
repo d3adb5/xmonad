@@ -14,7 +14,7 @@ module Xmobar.Tray.SNI
 
 import Control.Concurrent (forkIO)
 import Control.Concurrent.MVar
-import Control.Monad (mfilter, void, when, (<=<))
+import Control.Monad (mfilter, unless, void, when, (<=<))
 import Control.Monad.Extra (firstJustM, whenJust, whenM)
 import Data.Either (fromRight, isRight)
 import Data.Int (Int32)
@@ -152,13 +152,14 @@ decodeItem size theme props = Item info menu (prop False "ItemIsMenu" props) <$>
         pixmap kind = pure . bestPixmap size $ prop [] (kind ++ "IconPixmap") props
         picture = firstJustM id $ concat [[named k, pixmap k] | k <- attention ++ [""]]
 
--- | Forward a click with an X button at root coordinates.
-clickItem :: Client -> ItemRef -> Item -> Int -> (Int32, Int32) -> IO ()
-clickItem client (ItemRef bus path) item button (x, y) = case button of
-  1 | itemIsMenu item -> void $ activate "ContextMenu"
-    | otherwise -> void $ activate "Activate"
+-- | Forward a click with an X button at root coordinates, given a way to show
+-- an item's menu.
+clickItem :: Client -> (BusName -> ObjectPath -> IO ()) -> ItemRef -> Item -> Int -> (Int32, Int32) -> IO ()
+clickItem client showMenu (ItemRef bus path) item button (x, y) = case button of
+  1 | itemIsMenu item -> menuOr (activate "ContextMenu")
+    | otherwise -> activate "Activate" >>= flip unless (void menu)
   2 -> void $ activate "SecondaryActivate"
-  3 -> void $ activate "ContextMenu"
+  3 -> menuOr (activate "ContextMenu")
   4 -> scroll 1 "vertical"
   5 -> scroll (-1) "vertical"
   6 -> scroll (-1) "horizontal"
@@ -169,3 +170,5 @@ clickItem client (ItemRef bus path) item button (x, y) = case button of
         activate member = callItem member [toVariant x, toVariant y]
         scroll (delta :: Int32) (orientation :: String) =
           void $ callItem "Scroll" [toVariant delta, toVariant orientation]
+        menu = maybe (pure False) (fmap (const True) . showMenu bus) (itemMenu item)
+        menuOr fallback = menu >>= flip unless (void fallback)

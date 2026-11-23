@@ -53,6 +53,7 @@ import Text.Printf (printf)
 import Xmobar (Border(..), Config(..), Exec(alias, start), Runnable(..))
 
 import Xmobar.Tray.Icon (RGB, rasterize)
+import Xmobar.Tray.Menu
 import Xmobar.Tray.Order
 import Xmobar.Tray.SNI
 import Xmobar.Tray.Types
@@ -105,6 +106,7 @@ data Env = Env
   , mailbox    :: TQueue (ItemRef, Maybe Item)
   , output     :: String -> IO ()
   , host       :: Maybe Client
+  , menus      :: Maybe Menus
   , statePath  :: FilePath
   }
 
@@ -147,6 +149,7 @@ runTray cfg out = handle complain $ do
   queue <- newTQueueIO
   client <- try (startHost size (trayIconTheme cfg) (curry $ atomically . writeTQueue queue))
   either complain (const (pure ())) client
+  gtk <- startMenus
   path <- maybe (getXdgDirectory XdgState ("xmobar" </> "tray")) pure (trayStateFile cfg)
   remembered <- loadOrder path
   let env = Env
@@ -164,6 +167,7 @@ runTray cfg out = handle complain $ do
         , mailbox    = queue
         , output     = out
         , host       = either (const Nothing) Just client
+        , menus      = gtk
         , statePath  = path
         }
   evalStateT (runReaderT (relayout >> forever step) env) (TrayState [] remembered Nothing Nothing)
@@ -289,7 +293,8 @@ reparented w = whenJustM (findIcon (Embedded w)) $ \icon -> do
 
 itemChanged :: ItemRef -> Maybe Item -> T ()
 itemChanged ref Nothing = forget (Notifier ref)
-itemChanged ref (Just item) = do
+itemChanged ref@(ItemRef bus _) (Just item) = do
+  whenJustM (asks menus) $ \m -> liftIO . mapM_ (prepareMenu m bus) $ itemMenu item
   existing <- findIcon (Notifier ref)
   frame <- maybe clickableFrame (pure . iconFrame) existing
   paintItem frame item
@@ -329,6 +334,9 @@ forget key = whenJustM (findIcon key) $ \icon -> do
   Env {..} <- ask
   modify $ \s -> s { icons = filter ((/= key) . iconKey) (icons s) }
   liftIO $ destroyWindow display (iconFrame icon)
+  case (menus, key, iconItem icon >>= itemMenu) of
+    (Just m, Notifier (ItemRef bus _), Just path) -> liftIO $ dropMenu m bus path
+    _ -> pure ()
   relayout
 
 visible :: TrayConfig -> Icon -> Bool
@@ -381,7 +389,9 @@ release ev = gets dragging >>= maybe click (const finishDrag)
           found <- gets (find ((== ev_window ev) . iconFrame) . icons)
           case (host, found) of
             (Just client, Just Icon { iconKey = Notifier ref, iconItem = Just item }) | over -> liftIO $ do
-              void . forkIO $ clickItem client ref item (fromIntegral (ev_button ev))
+              (_, x, y, _) <- translateCoordinates display (ev_window ev) (defaultRootWindow display) 0 0
+              let showMenu = maybe (\_ _ -> pure ()) (`popupMenu` (fromIntegral x, fromIntegral y, slotSize, slotSize)) menus
+              void . forkIO $ clickItem client showMenu ref item (fromIntegral (ev_button ev))
                 (fromIntegral (ev_x_root ev), fromIntegral (ev_y_root ev))
             _ -> pure ()
 
