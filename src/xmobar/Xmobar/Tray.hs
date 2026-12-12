@@ -21,6 +21,7 @@
 module Xmobar.Tray
   ( Tray(..)
   , TrayConfig(..)
+  , MenuStyle(..)
   , IconInfo(..)
   , Protocol(..)
   , Status(..)
@@ -149,7 +150,8 @@ runTray cfg out = handle complain $ do
   queue <- newTQueueIO
   client <- try (startHost size (trayIconTheme cfg) (curry $ atomically . writeTQueue queue))
   either complain (const (pure ())) client
-  gtk <- startMenus
+  css <- maybe (getXdgDirectory XdgConfig ("xmobar" </> "tray-menu.css")) pure (trayMenuCss cfg)
+  gtk <- startMenus (trayMenuStyle cfg) css
   path <- maybe (getXdgDirectory XdgState ("xmobar" </> "tray")) pure (trayStateFile cfg)
   remembered <- loadOrder path
   let env = Env

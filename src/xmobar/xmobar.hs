@@ -38,6 +38,19 @@ main = xmobar . withTray tray $ defaultConfig
       \<icon=.local/share/icons/xpm/notification.xpm/> </action>"
   }
   where tray = def
-          { traySlotGap = 4
-          , trayIgnore  = isPrefixOf "fcitx" . map toLower . iconClass
+          { traySlotGap   = 4
+          , trayIgnore    = isPrefixOf "fcitx" . map toLower . iconClass
+          , trayMenuStyle = Just menuStyle
+          }
+        -- The colors of st (Tomorrow Night), and the bar's font
+        menuStyle = def
+          { menuFont               = Nothing
+          , menuFontSize           = Nothing
+          , menuBackground         = "#1d1f21"
+          , menuForeground         = "#c5c8c6"
+          , menuSelectedBackground = "#81a2be"
+          , menuSelectedForeground = "#1d1f21"
+          , menuDisabledForeground = "#707880"
+          , menuSeparator          = "#373b41"
+          , menuBorder             = "#656565"
           }

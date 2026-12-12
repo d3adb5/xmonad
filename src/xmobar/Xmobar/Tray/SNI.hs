@@ -144,7 +144,8 @@ decodeItem size theme props = Item info menu (prop False "ItemIsMenu" props) <$>
   where text key = prop "" key props
         status = fromMaybe Active . readMaybe $ text "Status"
         info = IconInfo SNI (text "Id") (text "Title") status
-        menu = mfilter (/= "/") (prop' "Menu" props)
+        -- Qt names a path of its own when an item has no menu
+        menu = mfilter (`notElem` ["/", "/NO_DBUSMENU"]) (prop' "Menu" props)
         attention = ["Attention" | status == NeedsAttention]
         named kind = case text (kind ++ "IconName") of
           "" -> pure Nothing
