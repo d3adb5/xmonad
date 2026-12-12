@@ -31,6 +31,16 @@ template.
   `xSetErrorHandler` is reinstated after `gtk_init` so X errors stay
   non-fatal, and SNI clicks act on button release so GTK can grab the
   pointer. Not dmenu-style pickers: `fzfmenu`/`stmenu` are for scripting.
+- **Menu look:** `trayMenuStyle` (colors and font, set to st's Tomorrow
+  Night palette in `xmobar.hs`) is turned into GTK CSS by `menuCss` and
+  layered over the GTK theme; `Nothing` leaves the theme alone. A CSS file
+  (`trayMenuCss`, default `$XDG_CONFIG_HOME/xmobar/tray-menu.css`) goes on
+  top and is re-read on every popup. Use child combinators for states: a
+  GTK3 submenu's CSS nodes hang off the (hovered) entry that opened it, so
+  `menu menuitem:hover label` paints every label of the open submenu.
+- DBusMenu cannot carry widgets, fonts or pointer events, so app-side
+  widget rows come out blank: that is fixed in the app (see Mumble's tray),
+  not here. Qt reports `/NO_DBUSMENU` as the menu of an item without one.
 - Embedded clients are forced to the slot size on dock and on every
   ConfigureNotify (stalonetray's `force_icons_size`, needed by Steam).
 - Order lives in `$XDG_STATE_HOME/xmobar/tray`, one icon class per line;

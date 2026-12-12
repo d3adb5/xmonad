@@ -5,6 +5,7 @@
 
 module Xmobar.Tray.Types
   ( TrayConfig(..)
+  , MenuStyle(..)
   , IconInfo(..)
   , Protocol(..)
   , Status(..)
@@ -30,6 +31,43 @@ data IconInfo = IconInfo
   , iconTitle    :: String   -- ^ @WM_NAME@ (XEmbed) or @Title@ (SNI).
   , iconStatus   :: Status   -- ^ Always 'Active' for XEmbed icons.
   } deriving (Eq, Show)
+
+-- | Look of the context menus of SNI items, drawn over the GTK theme. Colors
+-- are anything GTK's CSS takes, such as @"#1d1f21"@.
+data MenuStyle = MenuStyle
+  { menuFont               :: Maybe String
+    -- ^ Font family, the GTK theme's by default.
+  , menuFontSize           :: Maybe Double
+    -- ^ Font size in points, the GTK theme's by default.
+  , menuBackground         :: String
+  , menuForeground         :: String
+  , menuSelectedBackground :: String
+    -- ^ Background of the entry under the pointer.
+  , menuSelectedForeground :: String
+  , menuDisabledForeground :: String
+    -- ^ Text of entries that cannot be picked.
+  , menuSeparator          :: String
+    -- ^ Lines between groups of entries.
+  , menuBorder             :: String
+  , menuBorderWidth        :: Int
+  , menuItemPadding        :: (Int, Int)
+    -- ^ Space above and below, and left and right of an entry's contents.
+  }
+
+instance Default MenuStyle where
+  def = MenuStyle
+    { menuFont               = Nothing
+    , menuFontSize           = Nothing
+    , menuBackground         = "#202020"
+    , menuForeground         = "#d0d0d0"
+    , menuSelectedBackground = "#404040"
+    , menuSelectedForeground = "#ffffff"
+    , menuDisabledForeground = "#808080"
+    , menuSeparator          = "#404040"
+    , menuBorder             = "#606060"
+    , menuBorderWidth        = 1
+    , menuItemPadding        = (4, 8)
+    }
 
 -- | Tray configuration. Bar properties are filled in by 'Xmobar.Tray.withTray'.
 data TrayConfig = TrayConfig
@@ -60,6 +98,12 @@ data TrayConfig = TrayConfig
   , trayStateFile   :: Maybe FilePath
     -- ^ Where the order of icons is remembered, by default
     -- @$XDG_STATE_HOME\/xmobar\/tray@.
+  , trayMenuStyle   :: Maybe MenuStyle
+    -- ^ Look of SNI context menus. They follow the GTK theme when 'Nothing'.
+  , trayMenuCss     :: Maybe FilePath
+    -- ^ GTK CSS for SNI context menus, applied over 'trayMenuStyle' and read
+    -- again whenever a menu opens. By default
+    -- @$XDG_CONFIG_HOME\/xmobar\/tray-menu.css@, if it exists.
   }
 
 instance Default TrayConfig where
@@ -76,4 +120,6 @@ instance Default TrayConfig where
     , trayOrder       = []
     , trayIconTheme   = "hicolor"
     , trayStateFile   = Nothing
+    , trayMenuStyle   = Nothing
+    , trayMenuCss     = Nothing
     }
